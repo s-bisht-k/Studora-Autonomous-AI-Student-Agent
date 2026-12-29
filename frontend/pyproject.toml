@@ -1,0 +1,46 @@
+[project]
+name = "school-chatbot-frontend"
+version = "0.1.0"
+description = "School Management MCP Chatbot - Streamlit frontend (ADR D-27)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "streamlit==1.65.0",
+    "httpx==0.29.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
+    "pytest-cov==7.1.0",
+    "playwright==1.66.1",
+    "axe-playwright-python==0.1.10",
+]
+
+[tool.uv]
+package = false
+# streamlit 1.65.0 caps pillow<13, but every pillow 12.x has known CVEs (fixed in 13.0.0). Our app never processes images
+# (no st.image, uploads off), and the full test suite is re-run against 13.x; see docs/DECISIONS.md D-62.
+override-dependencies = ["pillow>=13.0.0,<14"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S603", "S607", "RUF015"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["app", "streamlit_app.py"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

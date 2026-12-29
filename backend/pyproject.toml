@@ -1,0 +1,122 @@
+[project]
+name = "school-chatbot-backend"
+version = "0.1.0"
+description = "School Management MCP Chatbot - backend"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.162.5",
+    "uvicorn==0.54.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.15.0",
+    "sqlalchemy[asyncio]==2.0.59",
+    "asyncpg==0.32.0",
+    "structlog==26.1.0",
+    "httpx==0.29.0",
+    "alembic==1.20.1",
+    "argon2-cffi==25.1.0",
+    "PyJWT==2.15.1",
+    "pyotp==2.12.5",
+    "cryptography==51.0.1",
+    "tzdata==2026.6",
+    "mcp==2.4.0",
+    "google-genai==2.33.0",
+    "xlsxwriter==3.3.7",
+    "openpyxl==3.1.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "httpx2==2.14.0",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
+    "import-linter==2.15",
+    "bandit==1.9.4",
+    "pip-audit==2.10.1",
+    "types-openpyxl==3.1.5.20261216",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "T20", "ASYNC", "RUF"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI idiom: Depends()/Query() in defaults are declarations, not per-call state.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "app.api.deps.require"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S608", "E501", "RUF043"]
+"scripts/**" = ["S311", "S608", "E501"]
+"scripts/e2e_live.py" = ["T201"]  # a CLI check tool: printing PASS/FAIL is its output
+"app/mcp_server/**" = ["E501"]  # long tool descriptions and docstrings are the model-facing contract
+"app/agent/**" = ["E501"]  # prompts and provider messages
+"app/services/reports.py" = ["E501"]  # long audit/summary lines
+"app/reports/**" = ["E501"]  # SQL templates and the column catalogue are tables, not prose
+"app/reports/queries.py" = ["S608"]  # only allow-listed fragments are interpolated; values are bound (see module docstring)
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["app", "scripts"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["xlsxwriter", "xlsxwriter.*"]
+ignore_missing_imports = true  # XlsxWriter ships no type information
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    "error",
+    # Third-party: FastAPI imports the deprecated opentelemetry._logs module itself.
+    "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning",
+]
+markers = [
+  "integration: needs the Postgres from docker compose",
+  "perf: budget benchmarks on the reference dataset (make perf)",
+]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+# SQLAlchemy async runs query code inside greenlets; without this coverage misses those lines.
+concurrency = ["greenlet", "thread"]
+
+[tool.importlinter]
+root_packages = ["app", "sqlalchemy"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "INV-4: MCP server never touches the database layer"
+type = "forbidden"
+source_modules = ["app.mcp_server"]
+forbidden_modules = ["app.db", "app.models", "app.repositories", "sqlalchemy"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]
+
+[[tool.importlinter.contracts]]
+name = "QUAL-06: route handlers hold no SQL (no sqlalchemy or repositories in api/v1)"
+type = "forbidden"
+source_modules = ["app.api.v1"]
+forbidden_modules = ["sqlalchemy", "app.repositories"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "QUAL-06: services and repositories hold no HTTP concerns"
+type = "forbidden"
+source_modules = ["app.services", "app.repositories"]
+forbidden_modules = ["fastapi", "starlette"]
+allow_indirect_imports = true

@@ -1,0 +1,31 @@
+{
+  "PERF-07": {
+    "rows": 5000,
+    "runs_s": [
+      2.25,
+      2.69,
+      2.26,
+      2.36,
+      2.36
+    ],
+    "target_s": 10,
+    "worst_s": 2.69
+  },
+  "PERF-08": {
+    "rows": 50000,
+    "seconds_end_to_end": 23.7,
+    "target_s": 90,
+    "seconds_with_tracemalloc_on": 147.5,
+    "python_heap_peak_extra_mb": 6.6,
+    "target_mb": 300,
+    "note": "synthetic SELECT for the 50k rows; real worker pipeline; heap peak is tracemalloc (Python allocations only)"
+  },
+  "PENDING_FEES_real": {
+    "rows": 5737,
+    "runs_s": [
+      15.15,
+      12.96,
+      12.65
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "PERF-01": {
+    "budget_ms": 100,
+    "max_ms": 10.7,
+    "n": 40,
+    "p50_ms": 9.2,
+    "p95_ms": 10.0
+  },
+  "PERF-02": {
+    "budget_ms": 250,
+    "max_ms": 12.8,
+    "n": 40,
+    "p50_ms": 10.3,
+    "p95_ms": 11.4
+  },
+  "PERF-03": {
+    "budget_ms": 800,
+    "max_ms": 502.7,
+    "n": 25,
+    "p50_ms": 457.7,
+    "p95_ms": 490.4
+  },
+  "PERF-03_rows_matched": 183,
+  "PERF-04_cached": {
+    "budget_ms": 50,
+    "max_ms": 3.6,
+    "n": 60,
+    "p50_ms": 2.6,
+    "p95_ms": 3.1
+  },
+  "PERF-04_cold": {
+    "budget_ms": 500,
+    "max_ms": 439.9,
+    "n": 20,
+    "p50_ms": 367.0,
+    "p95_ms": 382.2
+  },
+  "PERF-09": {
+    "max_queries": 6,
+    "per_endpoint": {
+      "/api/v1/attendance/summary": 4,
+      "/api/v1/classes": 2,
+      "/api/v1/classes/6f75a021-63f8-4029-8237-1019c90a23c2": 2,
+      "/api/v1/classes/6f75a021-63f8-4029-8237-1019c90a23c2/attendance": 5,
+      "/api/v1/dashboard/summary": 0,
+      "/api/v1/fees/collection-summary": 3,
+      "/api/v1/fees/pending?limit=50": 3,
+      "/api/v1/invoices?student_id=ebe21a84-4a8f-4db9-a6ec-e164ad2b04b5&limit=50": 4,
+      "/api/v1/payments?limit=50": 1,
+      "/api/v1/students/ebe21a84-4a8f-4db9-a6ec-e164ad2b04b5": 6,
+      "/api/v1/students/ebe21a84-4a8f-4db9-a6ec-e164ad2b04b5/attendance": 6,
+      "/api/v1/students/ebe21a84-4a8f-4db9-a6ec-e164ad2b04b5/fees": 4,
+      "/api/v1/students/search/advanced?attendance_below=75&fee_status=pending&limit=50": 6,
+      "/api/v1/students?limit=50": 2
+    }
+  },
+  "dataset": {
+    "attendance_records": 662337,
+    "attendance_sessions": 13260,
+    "classes": 60,
+    "invoices": 36012,
+    "payments": 30390,
+    "students": 3004
+  }
+}

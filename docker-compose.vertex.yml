@@ -1,0 +1,9 @@
+services:
+  api:
+    volumes:
+      - type: bind
+        source: ${GOOGLE_CLOUD_ADC_DIR:-${APPDATA:-.}/gcloud}
+        target: /app/.config/gcloud
+        read_only: true
+        bind:
+          create_host_path: false
